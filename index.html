@@ -6,7 +6,7 @@
 <title>Lucky You — a scratch-off</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=League+Gothic:wdth@75..100&family=Permanent+Marker&family=Shrikhand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=League+Gothic:wdth@75..100&family=Permanent+Marker&family=Saira+Stencil+One&family=Shrikhand&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 2am at the corner store, a friend slides you a ticket across the counter
    IDEA: the bodega counter itself is the interface, shot from above like a still life
@@ -60,7 +60,7 @@ header>*,footer>*{pointer-events:auto}
 #pullhint.off{opacity:0}
 .gate:focus{outline:none}
 #drum{position:fixed;left:0;right:0;top:0;height:clamp(30px,5.5vh,58px);z-index:9;background:linear-gradient(#26292c,#7d8287 30%,#cdd1d5 50%,#5b5f63 78%,#17191b);box-shadow:0 8px 20px rgba(0,0,0,.55)}
-.ghint{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%) rotate(-4deg);font:400 30px/1.1 "Permanent Marker",cursive;color:#fff;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.85);pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+.ghint{position:absolute;left:50%;bottom:max(13vh,72px);transform:translateX(-50%) rotate(-4deg);font:400 30px/1.1 "Permanent Marker",cursive;color:#fff;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.85);pointer-events:none;animation:bob 1.6s ease-in-out infinite}
 .ghint svg{display:block;margin:0 auto 6px;width:40px;height:44px;stroke:#fff;fill:none;stroke-width:3.5;stroke-linecap:round}
 @keyframes bob{50%{transform:translateX(-50%) translateY(-12px) rotate(-4deg)}}
 #say,#toss,#tip{position:fixed;z-index:5;pointer-events:none;font:400 26px/1.05 "Permanent Marker",cursive;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.75);white-space:nowrap;text-align:center}
@@ -122,7 +122,7 @@ const who=(decodeURIComponent(location.hash.slice(1)).replace(/[-_]/g,' ').trim(
 const today=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 
 /* ---------- fonts first: every texture is lettered ---------- */
-const FONTS=['400 100px Shrikhand','400 100px "League Gothic"','400 20px Geist','600 20px Geist','400 20px "Geist Mono"','400 40px "Permanent Marker"','400 30px Bungee'];
+const FONTS=['400 100px Shrikhand','400 100px "League Gothic"','400 20px Geist','600 20px Geist','400 20px "Geist Mono"','400 40px "Permanent Marker"','400 30px Bungee','400 30px "Saira Stencil One"'];
 await Promise.race([Promise.all(FONTS.map(f=>document.fonts.load(f).catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]);
 
 /* ---------- renderer ---------- */
@@ -621,7 +621,7 @@ const gl=R.domElement;
 let tool=null,vs=[];
 function grabTool(t){if(tool===t&&held)return;tool=t;held=true;clink();$('#hint').classList.add('off');if(bp)bp.frequency.value=t.freq;gl.classList.add('held');$('#tip').classList.add('off')}
 function dropTool(){tool=null;held=false;down=false;gl.classList.remove('held')}
-const toolAt=()=>TOOLS.find(t=>ray.intersectObject(t.mesh,true).length);
+const toolAt=()=>TOOLS.find(t=>!(held&&t===tool)&&ray.intersectObject(t.mesh,true).length);
 gl.addEventListener('pointerdown',e=>{cast(e);audioInit();lastAct=performance.now();
   if(ball)return;
   if(state==='await'){if(ray.intersectObject(tMesh).length){const z=pullZ();if(z!==null){pull={z0:ticket.position.z,s:z};try{gl.setPointerCapture(e.pointerId)}catch(_){}}}return}
@@ -732,19 +732,41 @@ function stepDust(dt){if(!dust.length&&!gDrag&&gOpen&&gate.classList.contains('g
   if(gOpen&&!gate.classList.contains('gone')){const b=gate.getBoundingClientRect().bottom;if(b>0)dustAt(b,6)}
   dust=dust.filter(p=>{p.vy+=60*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;if(p.l<=0||p.y>innerHeight)return false;dctx.fillStyle=`rgba(235,225,205,${p.a*Math.min(1,p.l)})`;dctx.fillRect(p.x,p.y,p.s,p.s);return true})}
 function drawGate(){const c=$('#gateC'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);
-  const sh=26;for(let y=0;y<H;y+=sh){const g=x.createLinearGradient(0,y,0,y+sh);g.addColorStop(0,'#55595d');g.addColorStop(.2,'#aeb3b7');g.addColorStop(.5,'#858a8f');g.addColorStop(.82,'#45494d');g.addColorStop(1,'#25282a');x.fillStyle=g;x.fillRect(0,y,W,sh)}
-  noiseFill(x,W,H,Math.min(90000,W*H/50),['rgba(0,0,0,.14)','rgba(255,255,255,.06)','rgba(120,70,30,.14)'],[1,3]);
-  for(let i=0;i<46;i++){const X=rnd(0,W),L=rnd(40,280),Y=rnd(0,H),g=x.createLinearGradient(0,Y,0,Y+L);g.addColorStop(0,'rgba(125,62,20,.38)');g.addColorStop(1,'rgba(125,62,20,0)');x.fillStyle=g;x.fillRect(X,Y,rnd(1,4),L)}
-  const tags=[['est. 2am',.12,.2,-.15,'#fff'],['STAY SOFT',.82,.16,.1,'#ffd23f'],['4 U',.1,.74,.2,'#7fe3ff'],['lucky?',.86,.7,-.12,'#fff'],['NYC ♥',.68,.86,.06,'#ff3d7f'],['open late',.28,.9,-.05,'#ffd23f']];
-  tags.forEach(([t,a,b,r,col])=>{x.save();x.translate(W*a,H*b);x.rotate(r);x.font=`${Math.max(22,W*.026)}px "Permanent Marker"`;x.textAlign='center';x.fillStyle='rgba(0,0,0,.35)';x.fillText(t,2,3);x.fillStyle=col;x.fillText(t,0,0);x.restore()});
-  x.save();x.translate(W*.17,H*.42);x.rotate(-.08);x.fillStyle='#d8261c';rr(x,-92,-58,184,116,10);x.fill();x.fillStyle='#fff';x.font='600 18px Geist';x.textAlign='center';x.fillText('HELLO my name is',0,-30);x.fillStyle='#fff';x.fillRect(-80,-14,160,62);x.fillStyle='#141412';x.font='40px "Permanent Marker"';x.fillText(who,0,34);x.restore();
-  const fs=Math.min(W*.19,H*.24),cx=W/2,cy=H*.47;
-  x.save();x.translate(cx,cy);x.rotate(-.06);x.textAlign='center';x.textBaseline='middle';x.font=`${fs}px Shrikhand`;x.lineJoin='round';
-  x.lineWidth=fs*.16;x.strokeStyle='#141412';x.strokeText('Lucky You',0,0);x.lineWidth=fs*.07;x.strokeStyle='#ffd23f';x.strokeText('Lucky You',0,0);x.fillStyle='#ff3d7f';x.fillText('Lucky You',0,0);
-  x.lineWidth=fs*.018;x.strokeStyle='rgba(255,255,255,.65)';x.strokeText('Lucky You',-fs*.02,-fs*.03);x.restore();
-  x.fillStyle='#ff3d7f';for(let i=0;i<16;i++){const X=cx+rnd(-fs*2.1,fs*2.1),Y=cy+fs*.22+rnd(-6,10),L=rnd(18,90),w=rnd(3,6);x.fillRect(X,Y,w,L);x.beginPath();x.arc(X+w/2,Y+L,w*.75,0,7);x.fill()}
-  const by=H-64;x.fillStyle='#2b2e31';x.fillRect(0,by,W,64);x.fillStyle='#6d7277';x.fillRect(0,by,W,6);
-  x.save();x.translate(W/2,by+30);x.strokeStyle='#8a8f94';x.lineWidth=9;x.beginPath();x.arc(0,-18,20,Math.PI,0);x.stroke();x.fillStyle='#c79a3a';rr(x,-30,-18,60,50,8);x.fill();x.fillStyle='#2b2e31';x.beginPath();x.arc(0,2,6,0,7);x.fill();x.fillRect(-2.5,2,5,16);x.restore()}
+  const u=Math.min(W,H*1.3)/1000,sh=Math.max(12,Math.round(17*Math.max(.85,u)));
+  // galvanised slats
+  for(let y=0;y<H;y+=sh){const g=x.createLinearGradient(0,y,0,y+sh);g.addColorStop(0,'#5d6266');g.addColorStop(.12,'#bcc1c5');g.addColorStop(.38,'#9da2a7');g.addColorStop(.78,'#70757a');g.addColorStop(.92,'#3e4246');g.addColorStop(1,'#2a2d30');x.fillStyle=g;x.fillRect(0,y,W,sh)}
+  for(let i=0;i<6;i++){const g=x.createLinearGradient(0,0,W,0),a=rnd(.03,.08),m=rnd(.15,.85);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(m,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,rnd(0,H*.7),W,rnd(H*.1,H*.4))}
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.2)');g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(45,32,20,.35)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  noiseFill(x,W,H,Math.min(60000,W*H/70),['rgba(0,0,0,.1)','rgba(255,255,255,.05)'],[1,2]);
+  for(let i=0;i<14;i++){const X=rnd(0,W),L=rnd(30,180),Y=rnd(H*.2,H),gg=x.createLinearGradient(0,Y,0,Y+L);gg.addColorStop(0,'rgba(120,62,24,.3)');gg.addColorStop(1,'rgba(120,62,24,0)');x.fillStyle=gg;x.fillRect(X,Y,rnd(1,2.5),L)}
+  // the shop's name, painted on the gate by a sign painter
+  const rh=Math.max(44,64*u),hintTop=H-Math.max(H*.13,72)-96,top=Math.max(16,H*.07);
+  let pw=Math.min(W*.86,980),ph=Math.min(pw*.42,(hintTop-top-14)*.96);pw=Math.min(pw,ph/.42);
+  const px=(W-pw)/2,py=Math.max(top,Math.min(H*.42-ph/2,hintTop-14-ph));
+  x.save();x.beginPath();x.rect(px,py,pw,ph);x.clip();x.fillStyle='#c4261e';x.fillRect(px,py,pw,ph);
+  for(let y=Math.floor(py/sh)*sh;y<py+ph;y+=sh){const g2=x.createLinearGradient(0,y,0,y+sh);g2.addColorStop(0,'rgba(0,0,0,.28)');g2.addColorStop(.14,'rgba(255,255,255,.2)');g2.addColorStop(.5,'rgba(255,255,255,0)');g2.addColorStop(.86,'rgba(0,0,0,.22)');g2.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=g2;x.fillRect(px,y,pw,sh)}
+  const CR='#f2e9d4',inset=pw*.028;x.strokeStyle=CR;x.lineWidth=Math.max(2.5,pw*.005);x.strokeRect(px+inset,py+inset,pw-inset*2,ph-inset*2);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const fit=(t,f,size,maxW)=>{x.font=f(size);const w=x.measureText(t).width;if(w>maxW){size*=maxW/w;x.font=f(size)}return size};
+  fit('DELI  ·  GROCERY  ·  LOTTO',z=>`400 ${z}px Bungee`,pw*.046,pw*.74);x.fillStyle=CR;x.fillText('DELI  ·  GROCERY  ·  LOTTO',W/2,py+ph*.25);
+  const s2=fit('Lucky You',z=>`${z}px Shrikhand`,ph*.4,pw*.8),base=py+ph*.66;x.fillStyle='#141412';x.fillText('Lucky You',W/2+s2*.045,base+s2*.045);x.fillStyle=CR;x.fillText('Lucky You',W/2,base);
+  fit('OPEN 24 HOURS   ·   ATM   ·   HOT COFFEE',z=>`400 ${z}px "League Gothic"`,ph*.13,pw*.74);x.fillText('OPEN 24 HOURS   ·   ATM   ·   HOT COFFEE',W/2,py+ph*.88);
+  for(let i=0;i<160;i++){const e=Math.random()<.6,X=e?(Math.random()<.5?px+rnd(0,pw*.06):px+pw-rnd(0,pw*.06)):px+rnd(0,pw),Y=py+rnd(0,ph),r=rnd(.8,3.6)*Math.max(1,u*1.4);
+    x.fillStyle=`rgba(${150+rnd(-15,15)|0},${155+rnd(-15,15)|0},${160+rnd(-15,15)|0},.92)`;x.beginPath();x.moveTo(X,Y);for(let k=0;k<5;k++)x.lineTo(X+rnd(-r,r)*1.6,Y+rnd(-r,r));x.fill()}
+  x.restore();
+  // street layer: kept sparse
+  x.save();x.translate(Math.max(18,W*.07),Math.min(H-rh-18,py+ph+Math.max(34,46*u)));x.rotate(-.015);x.font=`${Math.max(18,30*u)}px "Saira Stencil One"`;x.textAlign='left';
+  x.shadowColor='rgba(255,255,255,.35)';x.shadowBlur=6;x.fillStyle='rgba(244,240,230,.85)';x.fillText('POST NO BILLS',0,0);x.restore();
+  x.save();x.translate(W-Math.max(80,W*.14),Math.max(70,H*.14));x.rotate(-.1);x.font=`${Math.max(22,34*u)}px "Permanent Marker"`;x.textAlign='center';x.fillStyle='rgba(20,20,18,.82)';x.fillText('est. 2am',0,0);x.restore();
+  {const sw=Math.max(120,170*u),side=W-(px+pw),beside=side>sw*1.1&&py+ph+sw*.42>hintTop,sx=beside?px+pw+side/2:Math.min(W-sw*.6,px+pw*.86),sy=beside?py+ph*.72:Math.min(H-150*Math.max(.7,u),py+ph+sw*.42);x.save();x.translate(sx,sy);x.rotate(.07);
+   x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#d8261c';rr(x,-sw/2,-sw*.33,sw,sw*.66,sw*.05);x.fill();x.shadowColor='transparent';
+   x.fillStyle='#fff';x.textAlign='center';x.font=`600 ${sw*.1}px Geist`;x.fillText('HELLO my name is',0,-sw*.18);x.fillRect(-sw*.44,-sw*.1,sw*.88,sw*.34);
+   x.fillStyle='#141412';fit(who,z=>`${z}px "Permanent Marker"`,sw*.2,sw*.8);x.fillText(who,0,sw*.15);x.restore()}
+  // bottom rail, lift handles, padlock
+  const ry=H-rh;x.fillStyle='#24272a';x.fillRect(0,ry,W,rh);x.fillStyle='#6d7277';x.fillRect(0,ry,W,3);
+  [W*.28,W*.72].forEach(X=>{x.fillStyle='#14161a';rr(x,X-28*Math.max(.7,u),ry+rh*.3,56*Math.max(.7,u),rh*.34,6);x.fill();x.fillStyle='#4b5055';rr(x,X-22*Math.max(.7,u),ry+rh*.36,44*Math.max(.7,u),rh*.12,4);x.fill()});
+  const k=Math.max(.7,u);x.save();x.translate(W/2,ry+rh*.42);x.strokeStyle='#9aa0a5';x.lineWidth=7*k;x.beginPath();x.arc(0,-14*k,15*k,Math.PI,0);x.stroke();
+  const lg=x.createLinearGradient(0,-14*k,0,26*k);lg.addColorStop(0,'#e2b75a');lg.addColorStop(1,'#9c7428');x.fillStyle=lg;rr(x,-24*k,-14*k,48*k,40*k,7*k);x.fill();x.fillStyle='#2a2d30';x.beginPath();x.arc(0,2*k,5*k,0,7);x.fill();x.fillRect(-2*k,2*k,4*k,12*k);x.restore()}
 function rattle(a,b){litTo=clamp(-b/innerHeight*1.1,0,.42);if(Math.floor(a/26)!==Math.floor(b/26)){tone(rnd(140,230),0,.05,'square',.03);dustAt(innerHeight+b,14)}}
 function openGate(){if(gOpen)return;gOpen=true;audioInit();gate.style.transition=`transform ${reduce?200:900}ms cubic-bezier(.5,0,.2,1)`;gate.style.transform='translateY(-104%)';
   let k=0;const iv=setInterval(()=>{tone(rnd(140,230),0,.05,'square',.03);if(++k>14)clearInterval(iv)},55);
@@ -758,7 +780,8 @@ gate.addEventListener('pointermove',e=>{if(!gDrag)return;const prev=gY;gY=Math.m
 gate.addEventListener('pointerup',()=>{if(!gDrag)return;gDrag=null;if(-gY>innerHeight*.25)openGate();else{gY=0;litTo=0;gate.style.transition='transform .45s cubic-bezier(.3,1.5,.5,1)';gate.style.transform='';tone(90,0,.15,'sine',.12)}});
 gate.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGate()}});
 addEventListener('resize',()=>{if(!gOpen)drawGate()});
-addEventListener('keydown',e=>{if(state==='await'&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();autoPull();return}
+gl.addEventListener('contextmenu',e=>{if(held){e.preventDefault();dropTool()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&held)dropTool();if(state==='await'&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();autoPull();return}
   if(e.key==='j'||e.key==='J'){if(state==='fresh'&&strokes===0){rig=true;setupTicket()}else rig=true}
   if(e.key==='t'||e.key==='T'){moodKey=MOOD_ORDER[(MOOD_ORDER.indexOf(moodKey)+1)%3];applyMood();$('#sub').textContent=subText()}});
 
