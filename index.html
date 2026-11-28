@@ -73,6 +73,39 @@ header>*,footer>*{pointer-events:auto}
 #tip{font:600 13px/1 "Geist",sans-serif;text-shadow:none;background:rgba(13,15,14,.8);padding:7px 10px;border-radius:8px;transform:translate(14px,14px)}
 @media(max-width:600px){.logo{font-size:22px}.cap b{font-size:28px}#hint{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.grain,.neon{animation:none}}
+/* write-in slip: a friend writes one line */
+#write{position:fixed;inset:0;z-index:20;display:flex;padding:28px 16px;background:rgba(10,12,11,.6);backdrop-filter:blur(4px);overflow:auto}
+#write[hidden],#ask[hidden],.out[hidden]{display:none}
+.slip{margin:auto;width:min(540px,100%);background:#f3eee1 radial-gradient(rgba(20,20,18,.05) 1px,transparent 1.3px) 0 0/9px 9px;color:var(--ink);border:5px solid var(--ink);outline:1.6px solid var(--ink);outline-offset:-15px;padding:38px 34px 30px;transform:rotate(-1deg);box-shadow:0 2px 0 rgba(0,0,0,.2),0 34px 70px rgba(0,0,0,.55)}
+.mono{font:500 12px/1.3 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px}
+.slip h1{font:400 clamp(38px,8vw,56px)/1 "Shrikhand",serif;margin:18px 0 10px;color:var(--red);text-shadow:3px 3px 0 var(--ink)}
+.slip .lead{font-size:15px;line-height:1.45;margin:0 0 6px;max-width:42ch}
+.slip label{display:flex;justify-content:space-between;align-items:baseline;font:400 22px/1 "League Gothic",sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:20px 0 7px}
+.slip label small{font:500 11px "Geist Mono",monospace;letter-spacing:.08em;opacity:.6}
+.slip textarea,.slip input{width:100%;background:#fbf7ec;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;color:var(--ink);outline:none}
+.slip textarea{font:400 30px/1.05 "League Gothic",sans-serif;text-transform:uppercase;letter-spacing:.02em;resize:none;height:104px}
+.slip #wFrom{font:400 26px/1.2 "Permanent Marker",cursive;color:#1d3fae}
+.slip textarea:focus,.slip input:focus{box-shadow:0 0 0 3px rgba(216,38,28,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;min-height:38px}
+.chip{font:400 21px/1 "League Gothic",sans-serif;text-transform:uppercase;letter-spacing:.03em;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px 6px;min-height:38px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#f6f1e4;font:400 18px/1 "Shrikhand",serif;text-transform:none;transform:rotate(-3deg) translateY(-2px);box-shadow:0 3px 0 var(--ink)}
+.chips .none{font-size:13px;opacity:.55;align-self:center}
+.slip .btn{background:var(--ink);border-color:var(--ink);color:var(--cream);margin-top:24px}
+.slip .btn.line{background:transparent;color:var(--ink)}
+.out{margin-top:22px;padding-top:18px;border-top:3px dashed var(--ink)}
+.out p{margin:0 0 10px;font-size:14px}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap}.linkrow input{flex:1 1 220px;font:500 13px "Geist Mono",monospace!important;padding:12px!important}
+.linkrow .btn{margin-top:0}
+.slip .foot{margin-top:26px;opacity:.75}
+.slip .foot a{color:inherit}
+#ask{position:fixed;top:74px;right:max(3.5vw,16px);z-index:7;width:min(380px,calc(100vw - 32px));background:#f3eee1;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:rotate(.6deg)}
+#ask h2{font:400 30px/1 "Shrikhand",serif;color:var(--red);margin:10px 0 6px}
+#ask p{margin:0 0 12px;font-size:14px;line-height:1.4}
+#ask .btn{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+#ask .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink)}
+#ask input{background:#fbf7ec;border:2px solid var(--ink);border-radius:10px;color:var(--ink)}
+@media(max-width:560px){.open{display:none}.slip{padding:30px 22px 24px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -81,7 +114,7 @@ header>*,footer>*{pointer-events:auto}
 <div class="vig"></div><div class="grain"></div>
 <header>
   <div class="logo">Lucky you</div>
-  <div class="hr"><span class="open" id="open" aria-hidden="true">OPEN</span><button class="btn ghost" id="snd">Sound: on</button></div>
+  <div class="hr"><span class="open" id="open" aria-hidden="true">OPEN</span><button class="btn ghost" id="askBtn" aria-expanded="false" aria-controls="ask">Ask a friend</button><button class="btn ghost" id="snd">Sound: on</button></div>
 </header>
 <button class="btn sr" id="reveal">Reveal today's ticket</button>
 <div class="gate" id="gate" role="button" tabindex="0" aria-label="Roll up the shutter to open the store. Drag up, or press Enter."><canvas id="gateC"></canvas><div class="ghint"><svg viewBox="0 0 40 44"><path d="M20 40V6M8 17L20 5l12 12"/></svg>pull it up</div></div>
@@ -95,6 +128,32 @@ header>*,footer>*{pointer-events:auto}
   <p class="jl" id="jl"></p>
   <p class="jp" id="jp"></p>
   <button class="btn" id="collect">Collect</button>
+</div>
+<div id="ask" hidden role="dialog" aria-labelledby="askH">
+  <button class="x" id="askX" aria-label="Close">×</button>
+  <div class="mono"><span>Write-in slip</span></div>
+  <h2 id="askH">Get a line from a friend</h2>
+  <p>Send this link to someone who loves you. Whatever they write comes out of the dispenser next.</p>
+  <div class="linkrow"><input id="askLink" readonly aria-label="Link for your friend"><button class="btn" id="askCopy">Copy</button></div>
+</div>
+<div id="write" hidden>
+  <form class="slip" id="wForm" autocomplete="off">
+    <div class="mono"><span>Lucky You · write-in slip</span><span>No. —</span></div>
+    <h1 id="wH">Slip a friend a ticket.</h1>
+    <p class="lead" id="wLead">Write one line to cheer them on. It gets printed on a scratch-off and comes out of the dispenser at their bodega.</p>
+    <label for="wLine">Your line <small id="wCount">0 / 80</small></label>
+    <textarea id="wLine" maxlength="80" placeholder="You're allowed to be proud of this."></textarea>
+    <label>Tap the word that stands up</label>
+    <div class="chips" id="wChips"><span class="none">Your words show up here.</span></div>
+    <label for="wFrom">Sign it</label>
+    <input id="wFrom" maxlength="16" placeholder="your name">
+    <button class="btn" type="submit">Print the ticket</button>
+    <div class="out" id="wOut" hidden>
+      <p id="wOutP">Done. Send this link. The line stays hidden until they scratch it.</p>
+      <div class="linkrow"><input id="wLink" readonly aria-label="Ticket link"><button class="btn" type="button" id="wCopy">Copy</button><button class="btn line" type="button" id="wShare" hidden>Send</button></div>
+    </div>
+    <div class="mono foot"><span>Odds of being loved: 1 in 1</span><a id="wBack" href="./">Scratch one yourself →</a></div>
+  </form>
 </div>
 <footer>
   <div class="cap"><b id="cap">Ticket No. 0001</b><span id="sub">Issued to You</span></div>
@@ -120,6 +179,30 @@ const JACK=[{line:"Everyone who loves you is cheering, all at once.",prize:"Rede
 const SMALL=["A HUG","FREE COFFEE","A NAP","HIGH FIVE","ONE COOKIE","A WALK","SLEEP IN","PIZZA"];
 const who=(decodeURIComponent(location.hash.slice(1)).replace(/[-_]/g,' ').trim().slice(0,16)||'You').replace(/\b\w/g,c=>c.toUpperCase());
 const today=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+/* ---------- lines from friends ----------
+   Friends open  ?write#Name , write one line and sign it. That makes a link;
+   when Name opens it, the line goes into the dispenser and comes out next.
+   Lines collected by hand can also live here: {from, text, word}.          */
+const FRIENDS=[
+  // {from:'Jiwoo',text:'You make hard things look kind of easy.',word:'easy'},
+];
+const cleanLine=(t,n)=>String(t||'').replace(/\s+/g,' ').trim().slice(0,n);
+const wordsOf=t=>t.split(' ').map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'')).filter(Boolean);
+function fixWord(text,word){const ws=wordsOf(text),hit=ws.find(w=>w.toLowerCase()===String(word||'').toLowerCase());return hit||ws.slice().sort((a,b)=>b.length-a.length)[0]||''}
+let LS={};try{LS=JSON.parse(localStorage.getItem('ly-friends')||'{}')||{}}catch(e){LS={}}
+const keyOf=f=>(f.from+'|'+f.text).toLowerCase();
+function saveLS(){try{localStorage.setItem('ly-friends',JSON.stringify(LS))}catch(e){}}
+function friendLines(){const seen=LS.seen||{};
+  return FRIENDS.map(f=>({...f,word:fixWord(f.text,f.word)})).concat(LS.got||[]).map(f=>({...f,seen:!!seen[keyOf(f)]}))}
+function markSeen(f){(LS.seen=LS.seen||{})[keyOf(f)]=1;if(LS.got)LS.got.forEach(g=>{if(keyOf(g)===keyOf(f))delete g.gift});saveLS()}
+const Q=new URLSearchParams(location.search);
+const WRITE=Q.has('write');
+let gift=null;
+if(Q.has('line')){const text=cleanLine(Q.get('line'),90),from=cleanLine(Q.get('from'),16)||'a friend';
+  if(wordsOf(text).length){gift={from,text,word:fixWord(text,Q.get('word')),gift:1};const k=keyOf(gift);LS.got=(LS.got||[]).filter(g=>keyOf(g)!==k);LS.got.push(gift);if(LS.seen)delete LS.seen[k];saveLS()}
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+const writeLink=()=>location.origin+location.pathname+'?write'+(who!=='You'?'#'+encodeURIComponent(who):'');
 
 /* ---------- fonts first: every texture is lettered ---------- */
 const FONTS=['400 100px Shrikhand','400 100px "League Gothic"','400 20px Geist','600 20px Geist','400 20px "Geist Mono"','400 40px "Permanent Marker"','400 30px Bungee','400 30px "Saira Stencil One"'];
@@ -433,17 +516,19 @@ const BAND=600;
 let curL=null,curMsg=null;
 function msgLayout(m){const [text,kw]=m,x=tx;
   const toks=text.split(' ').map(w=>{const core=w.replace(/[.,!?]+$/,''),pn=w.slice(core.length);return core.toLowerCase()===kw.toLowerCase()?{t:core,key:true,p:pn}:{t:w.toUpperCase(),key:false,p:''}});
-  for(const f of [124,108,94]){const kf=Math.round(f*.8),gF=`400 ${f}px "League Gothic"`,kF=`${kf}px Shrikhand`;
+  for(const f of [124,108,94,80,68]){const kf=Math.round(f*.8),gF=`400 ${f}px "League Gothic"`,kF=`${kf}px Shrikhand`;
     const meas=tk=>{x.font=tk.key?kF:gF;let w=x.measureText(tk.t).width+(tk.key?0:tk.t.length);if(tk.p){x.font=gF;w+=x.measureText(tk.p).width}return w};
     x.font=gF;const sp=x.measureText(' ').width+10,lines=[];let cur=[],cw=0;
     for(const tk of toks){const w=meas(tk);if(cur.length&&cw+sp+w>FR.w-110){lines.push({toks:cur,w:cw});cur=[];cw=0}tk.w=w;cw+=(cur.length?sp:0)+w;cur.push(tk)}lines.push({toks:cur,w:cw});
-    if(lines.length<=(f===124?2:3)||f===94){const lh=f*.98,top=FR.y+(BAND-(lines.length*lh+50))/2+f*.8;return{f,kf,gF,kF,sp,lines,lh,top}}}
+    if(lines.length<=(f===124?2:f>=94?3:4)||f===68){const lh=f*.98,top=FR.y+(BAND-(lines.length*lh+50))/2+f*.8;return{f,kf,gF,kF,sp,lines,lh,top}}}
 }
 function drawMsg(x,L,s,lifted){
   L.lines.forEach((ln,i)=>{let X=512-ln.w/2;const Y=L.top+i*L.lh;x.textAlign='left';
     ln.toks.forEach(tk=>{if(tk.key){x.font=L.kF;x.fillStyle=lifted?'rgba(70,45,20,.17)':s.acc;x.fillText(tk.t,X,Y);tk.x=X;tk.y=Y;if(tk.p){const w=x.measureText(tk.t).width;x.font=L.gF;x.fillStyle=INK;x.fillText(tk.p,X+w,Y)}}
       else{x.font=L.gF;x.fillStyle=INK;spaced(x,tk.t,X,Y,1)}X+=tk.w+L.sp})});
-  x.textAlign='center';x.fillStyle=s.acc;x.font='40px Shrikhand';x.fillText('— your people',512,L.top+(L.lines.length-1)*L.lh+62);
+  const from=curMsg&&curMsg[2],sy=L.top+(L.lines.length-1)*L.lh+(from?70:62);x.textAlign='center';
+  if(from){x.save();x.translate(560,sy);x.rotate(-.05);x.fillStyle=lifted?'rgba(20,20,18,.75)':'#1d3fae';x.font='48px "Permanent Marker"';x.fillText('— '+from,0,0);x.restore()}
+  else{x.fillStyle=s.acc;x.font='40px Shrikhand';x.fillText('— your people',512,sy)}
 }
 function drawTicket(no,msg,jack,s,syms,lifted=false){
   const x=tx,W=1024,H=1536;
@@ -465,6 +550,10 @@ function drawTicket(no,msg,jack,s,syms,lifted=false){
   x.textAlign='left';x.fillStyle=INK;x.font='600 34px Geist';x.fillText('Odds of being loved: 1 in 1',70,1330);
   x.font='400 27px Geist';x.fillStyle='rgba(20,20,18,.65)';x.fillText('Valid today and every day after',70,1374);
   x.font='500 23px "Geist Mono"';x.fillText(`ISSUED TO ${who.toUpperCase()} · ${today.toUpperCase()}`,70,1440);
+  if(msg&&msg[2]){x.fillText('SLIPPED IN BY A FRIEND',70,1474);
+    x.save();x.translate(846,506);x.rotate(-.21);x.globalAlpha=.86;x.strokeStyle=RED;x.fillStyle=RED;x.lineWidth=5;x.beginPath();x.arc(0,0,74,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,63,0,7);x.stroke();
+    x.textAlign='center';x.font='400 27px "League Gothic"';spaced(x,'FROM A',0,-12,3);x.font='400 40px "League Gothic"';spaced(x,'FRIEND',0,28,2);
+    x.globalCompositeOperation='destination-out';for(let i=0;i<220;i++)dot(x,rnd(-80,80),rnd(-80,80),rnd(.6,2.2));x.restore()}
   x.fillStyle=INK;let bx=690;while(bx<954){const w=rnd(2,7);if(Math.random()>.3)x.fillRect(bx,1300,w,110);bx+=w+rnd(2,5)}
   tTex.needsUpdate=true;
 }
@@ -561,15 +650,20 @@ addEventListener('resize',fit);fit();
 /* ---------- state ---------- */
 let state='intro',isJack=false,no=1,queue=[],rig=false,held=false,down=false,lastUV=null,strokes=0,jackObj=null;
 try{no=+localStorage.getItem('ly-no')||1}catch(e){}
-const nextMsg=()=>{if(!queue.length)queue=MSG.map((m,i)=>i).sort(()=>Math.random()-.5);return MSG[queue.pop()]};
+const nextMsg=()=>{
+  // a friend's line that hasn't been seen yet always comes out first
+  const fresh=friendLines().filter(f=>!f.seen);
+  if(fresh.length){const f=fresh.find(f=>f.gift)||pick(fresh);markSeen(f);return [f.text,f.word,f.from]}
+  const pool=MSG.concat(friendLines().map(f=>[f.text,f.word,f.from]));
+  if(!queue.length||queue.some(i=>i>=pool.length))queue=pool.map((m,i)=>i).sort(()=>Math.random()-.5);return pool[queue.pop()]};
 let series=SERIES[0],syms=[];
 const subText=()=>`Issued to ${who} · ${today} · ${MOODS[moodKey].label}`;
 function setupTicket(){
-  isJack=rig||Math.random()<.2;rig=false;strokes=0;
+  isJack=!friendLines().some(f=>!f.seen)&&(rig||Math.random()<.2);rig=false;strokes=0;
   series=SERIES[(no-1)%SERIES.length];syms=makeSyms(isJack);
   curMsg=isJack?null:nextMsg();drawTicket(no,curMsg,isJack,series,syms);
   mx.clearRect(0,0,1024,711);foil.visible=true;foilMat.opacity=1;foilMat.transparent=false;
-  $('#cap').textContent=`${series.name} · No. ${String(no).padStart(4,'0')}`;$('#sub').textContent=subText();$('#next').hidden=true;
+  $('#cap').textContent=`${series.name} · No. ${String(no).padStart(4,'0')}`+(curMsg&&curMsg[2]?' · from a friend':'');$('#sub').textContent=subText();$('#next').hidden=true;
 }
 let anims=[];
 const tween=(dur,fn,done)=>{anims.push({t0:performance.now(),dur:reduce?Math.min(dur,200):dur,fn,done})};
@@ -578,7 +672,7 @@ const ease=t=>1-Math.pow(1-t,3),easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const PULL_OUT=SLOT_Z+TH/2,TEAR_AT=PULL_OUT+.9;let pull=null;
 function dropIn(){state='feeding';ticket.visible=true;ticket.rotation.set(-.05,0,0);const zIn=SLOT_Z-TH/2-1,zOut=SLOT_Z-TH/2+3.4;ticket.position.set(0,1.15,zIn);
   lookTo.set(0,0,-2.5);zoomTo=.94;tiltTo=.37;let k=0;const iv=setInterval(()=>{tone(rnd(260,360),0,.03,'square',.025);if(++k>8)clearInterval(iv)},70);
-  tween(650,t=>{ticket.position.z=zIn+(zOut-zIn)*ease(t)},()=>{state='await';$('#pullhint').classList.remove('off')})}
+  tween(650,t=>{ticket.position.z=zIn+(zOut-zIn)*ease(t)},()=>{state='await';$('#pullhint').classList.remove('off');if(curMsg&&curMsg[2])say('a friend slipped this one in',new THREE.Vector3(-4.5,3,SLOT_Z+3))})}
 function pullTo(z){if(state!=='await')return;const zc=Math.min(z,TEAR_AT+.01),prev=ticket.position.z;ticket.position.z=Math.max(prev,zc);
   const strain=clamp((ticket.position.z-PULL_OUT)/(TEAR_AT-PULL_OUT),0,1);ticket.rotation.x=-.05-strain*.07;ticket.rotation.z=Math.sin(performance.now()/40)*.01*strain;
   if(Math.floor(prev/.9)!==Math.floor(ticket.position.z/.9))tone(rnd(300,420),0,.03,'square',.025);
@@ -781,7 +875,7 @@ gate.addEventListener('pointerup',()=>{if(!gDrag)return;gDrag=null;if(-gY>innerH
 gate.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGate()}});
 addEventListener('resize',()=>{if(!gOpen)drawGate()});
 gl.addEventListener('contextmenu',e=>{if(held){e.preventDefault();dropTool()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&held)dropTool();if(state==='await'&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();autoPull();return}
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='Escape'&&held)dropTool();if(state==='await'&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();autoPull();return}
   if(e.key==='j'||e.key==='J'){if(state==='fresh'&&strokes===0){rig=true;setupTicket()}else rig=true}
   if(e.key==='t'||e.key==='T'){moodKey=MOOD_ORDER[(MOOD_ORDER.indexOf(moodKey)+1)%3];applyMood();$('#sub').textContent=subText()}});
 
@@ -823,7 +917,30 @@ function frame(now){
   lit+=(litTo-lit)*.08;R.toneMappingExposure=.1+.88*lit;stepDust(dt);
   R.render(scene,camera);requestAnimationFrame(frame);
 }
-setupTicket();ticket.visible=false;state='gate';drawGate();gate.focus({preventScroll:true});requestAnimationFrame(frame);
+
+/* ---------- ask a friend / write-in slip ---------- */
+async function copyFrom(inp,btn){inp.select();let ok=false;try{await navigator.clipboard.writeText(inp.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}
+  btn.textContent=ok?'Copied':'Select & copy';setTimeout(()=>btn.textContent='Copy',1600)}
+$('#askBtn').addEventListener('click',()=>{const a=$('#ask'),open=a.hidden;a.hidden=!open;$('#askBtn').setAttribute('aria-expanded',open);if(open){$('#askLink').value=writeLink();$('#askCopy').focus()}});
+$('#askX').addEventListener('click',()=>{$('#ask').hidden=true;$('#askBtn').setAttribute('aria-expanded',false)});
+$('#askCopy').addEventListener('click',()=>copyFrom($('#askLink'),$('#askCopy')));
+if(WRITE){
+  const w=$('#write');w.hidden=false;let picked='';
+  if(who!=='You'){$('#wH').textContent=`Slip ${who} a ticket.`;$('#wLead').textContent=`Write one line to cheer ${who} on. It gets printed on a scratch-off and comes out of the dispenser at their bodega.`}
+  $('#wBack').href=location.pathname+location.hash;
+  const chips=()=>{const t=cleanLine($('#wLine').value,80),ws=[...new Set(wordsOf(t))],box=$('#wChips');$('#wCount').textContent=`${t.length} / 80`;box.textContent='';
+    if(!ws.length){box.innerHTML='<span class="none">Your words show up here.</span>';return}
+    const cur=fixWord(t,picked);ws.forEach(wd=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=wd;b.setAttribute('aria-pressed',wd===cur);
+      b.addEventListener('click',()=>{picked=wd;chips();tone(rnd(700,1000),0,.05,'triangle',.04)});box.appendChild(b)});$('#wOut').hidden=true};
+  $('#wLine').addEventListener('input',chips);$('#wLine').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#wFrom').focus()}});
+  $('#wForm').addEventListener('submit',e=>{e.preventDefault();const line=cleanLine($('#wLine').value,80);if(!wordsOf(line).length){$('#wLine').focus();return}
+    const from=cleanLine($('#wFrom').value,16);if(!from){$('#wFrom').focus();$('#wFrom').placeholder='sign it first';return}
+    const url=location.origin+location.pathname+'?'+new URLSearchParams({from,line,word:fixWord(line,picked)})+(who!=='You'?'#'+encodeURIComponent(who):'');
+    $('#wLink').value=url;$('#wOut').hidden=false;$('#wShare').hidden=!navigator.share;$('#wCopy').focus();[784,1047].forEach((q,i)=>tone(q,i*.07,.3,'triangle',.06))});
+  $('#wCopy').addEventListener('click',()=>copyFrom($('#wLink'),$('#wCopy')));
+  $('#wShare').addEventListener('click',()=>navigator.share({title:'Lucky You',text:'I slipped you a scratch-off.',url:$('#wLink').value}).catch(()=>{}));
+}
+setupTicket();ticket.visible=false;state='gate';drawGate();if(WRITE)$('#wLine').focus({preventScroll:true});else gate.focus({preventScroll:true});requestAnimationFrame(frame);
 </script>
 </body>
 </html>
