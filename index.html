@@ -1094,6 +1094,7 @@ shelfRun(-3.4,-1.6,-4.3,0,3,.3,.4);shelfRun(-3.4,-1.6,-4.9,0,3,.3,.4);add(box(1.
     walk(done){walking=true;walkT0=performance.now();onDone=done}}
 })();
 
+window.__cam=()=>JSON.stringify({zoom,zoomTo,tilt,look:look.toArray(),pos:camera.position.toArray(),fov:camera.fov,aspect:camera.aspect,d:camDist(),state});
 function placeGateHint(){const h=$('.ghint');if(gOpen){h.style.opacity=0;return}const [x,y]=ST.toScreen(new THREE.Vector3(0,.95+ST.lift,0));h.style.left=x+'px';h.style.top=Math.min(y,innerHeight-110)+'px'}
 function drawStreet(){ST.size()}
 function rattle(a,b){const m=-b/innerHeight*4.4;ST.setLift(m);litTo=clamp(m/2.78*.5,0,.35);if(Math.floor(a/22)!==Math.floor(b/22)){tone(rnd(140,230),0,.05,'square',.03);ST.dustBurst(.02+ST.lift,6)}}
