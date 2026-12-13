@@ -221,6 +221,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -873,6 +874,21 @@ function placePull(){const el=$('#pullhint');if(state!=='await')return;tmpV.set(
 function placeToss(){const el=$('#toss');if((canToss()||balls.length)&&!ball&&state!=='intro'&&state!=='gate'){tmpV.set(BIN.x,BIN.H+1.2,BIN.z);tmpV.project(camera);el.style.left=((tmpV.x+1)/2*innerWidth)+'px';el.style.top=((1-tmpV.y)/2*innerHeight)+'px';el.classList.remove('off')}else el.classList.add('off')}
 
 
+
+/* ---------- props: real models (Kenney and friends, CC0) dropped into the scenes ---------- */
+const GLTF=new GLTFLoader(),_pb=new THREE.Box3(),_ps=new THREE.Vector3(),_pc=new THREE.Vector3();
+// many copies of one model, each normalised to size h, dropped at points
+function props(name,h,pts,o){GLTF.load('models/'+name+'.glb',g=>{const base=g.scene;base.updateMatrixWorld(true);_pb.setFromObject(base);_pb.getSize(_ps);const k=h/Math.max(_ps.x,_ps.y,_ps.z);
+    base.traverse(c=>{if(c.isMesh){const src=c.material;c.material=new THREE.MeshToonMaterial({color:src.color,map:src.map,gradientMap:o.toon});c.castShadow=c.receiveShadow=true}});
+    pts.forEach(([x,y,z])=>{const m=base.clone();m.scale.setScalar(k);m.rotation.set(rnd(-.4,.4),rnd(0,6.3),rnd(-.4,.4));m.updateMatrixWorld(true);_pb.setFromObject(m);_pb.getCenter(_pc);m.position.set(x-_pc.x,y-_pb.min.y,z-_pc.z);o.parent.add(m)})},undefined,e=>console.warn('props',name,e&&e.message))}
+function prop(name,o){GLTF.load('models/'+name+'.glb',g=>{const m=g.scene;m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.updateMatrixWorld(true);_pb.setFromObject(m);_pb.getSize(_ps);
+    const k=o.h?o.h/_ps.y:o.len/Math.max(_ps.x,_ps.z);m.scale.multiplyScalar(k);m.updateMatrixWorld(true);_pb.setFromObject(m);_pb.getCenter(_pc);
+    m.position.set(o.x-_pc.x,(o.y||0)-_pb.min.y,o.z-_pc.z);
+    m.traverse(c=>{if(!c.isMesh)return;c.castShadow=o.cast!==false;c.receiveShadow=true;const src=c.material;
+      c.material=o.toon?new THREE.MeshToonMaterial({color:src.color,map:src.map,gradientMap:o.toon,side:src.side,transparent:src.transparent,opacity:src.opacity}):
+        new THREE.MeshStandardMaterial({color:src.color,map:src.map,roughness:.9,metalness:0,side:src.side,bumpMap:o.bump||null,bumpScale:.5})});
+    (o.parent||scene).add(m)},undefined,e=>console.warn('prop',name,e&&e.message))}
+
 /* ---------- print finish: everything goes through the same paper ----------
    grain that moves, a fibre sheet multiplied over the frame, inks that never reach black,
    a little ordered dither, and a wobble that ticks a few times a second like hand-drawn frames */
@@ -998,12 +1014,24 @@ const ST=(()=>{
        add(new THREE.CylinderGeometry(.008,.008,h,5),paper('#4d7a3c'),fx,h/2,fz,{cast:false,rz:rnd(-.12,.12)});
        const c=pick(cols),fl=add(new THREE.CircleGeometry(rnd(.06,.09),7),paper(c,{side:THREE.DoubleSide}),fx,h,fz,{rx:rnd(-.6,-.2),ry:rnd(-.5,.5)});
        add(new THREE.CircleGeometry(.025,8),paper('#f6c94c',{side:THREE.DoubleSide}),0,0,.003,{parent:fl,cast:false})}})}
+  {const crate=paper('#a8774c'),slat=paper('#8d6038'),fs=new THREE.Group();fs.position.set(-1.65,0,.95);S.add(fs);
+   add(card(1.15,.5,.6),crate,0,.25,0,{parent:fs});add(card(1.15,.42,.5),crate,0,.71,-.32,{parent:fs});add(card(1.2,.04,.66),slat,0,.5,0,{parent:fs});add(card(1.2,.04,.56),slat,0,.92,-.32,{parent:fs});
+   const heap=(n,x0,x1,y,z0,z1)=>{const pts=[];for(let i=0;i<n;i++)pts.push([fs.position.x+rnd(x0,x1),y+rnd(0,.05),fs.position.z+rnd(z0,z1)]);return pts};
+   props('apple',.16,heap(10,-.52,-.12,.52,-.24,.24),{toon:ramp,parent:S});props('orange',.16,heap(10,-.05,.5,.52,-.24,.24),{toon:ramp,parent:S});
+   props('lemon',.14,heap(8,-.5,-.05,.94,-.5,-.15),{toon:ramp,parent:S});props('banana',.22,heap(3,.05,.5,.94,-.5,-.15),{toon:ramp,parent:S});
+   props('pineapple',.36,[[fs.position.x+.62,.0,fs.position.z+.42]],{toon:ramp,parent:S});props('watermelon',.38,[[fs.position.x-.85,0,fs.position.z+.25]],{toon:ramp,parent:S})}
   // a chalk board on the sidewalk
   {const [bc,bx]=mk(320,420);bx.fillStyle='#24252b';bx.fillRect(0,0,320,420);noiseFill(bx,320,420,9000,['rgba(255,255,255,.05)'],[1,2]);bx.fillStyle='#f1e8d4';bx.textAlign='center';
    const draw=()=>{bx.fillStyle='#24252b';bx.fillRect(0,0,320,420);noiseFill(bx,320,420,9000,['rgba(255,255,255,.05)'],[1,2]);bx.fillStyle='#f1e8d4';bx.textAlign='center';bx.font='34px "Permanent Marker"';bx.fillText("TODAY'S",160,96);bx.fillText('SPECIAL',160,140);bx.fillStyle='#f6c94c';bx.font='78px "Permanent Marker"';bx.fillText(who.length<=9?who:'you',160,250);bx.fillStyle='#f19ab3';bx.font='30px "Permanent Marker"';bx.fillText('no charge',160,330);bt.needsUpdate=true};
    const bt=new THREE.CanvasTexture(bc);bt.colorSpace=THREE.SRGBColorSpace;draw();cuts.push(draw);
-   const board=new THREE.Group();board.position.set(-1.75,0,1.7);board.rotation.y=.28;S.add(board);const fr=paper('#8a5a3a');
+   const board=new THREE.Group();board.position.set(-3.1,0,1.75);board.rotation.y=.35;S.add(board);const fr=paper('#8a5a3a');
    [[.33,1],[-.33,-1]].forEach(([z,sgn])=>{const g=new THREE.Group();g.position.z=z*.0;g.rotation.x=sgn*.2;board.add(g);add(card(.82,1.1,.04),fr,0,.56,sgn*.1,{parent:g});add(new THREE.PlaneGeometry(.68,.9),new THREE.MeshToonMaterial({map:bt,gradientMap:ramp}),0,.58,sgn*.123,{parent:g,ry:sgn<0?Math.PI:0})})}
+  // real props: a cab at the kerb, a bike on the wall, plants on the neighbour's stoop, a bag and a can on the sidewalk
+  prop('taxi',{x:5.9,y:-.3,z:5.7,h:1.5,ry:-Math.PI/2+.05,toon:ramp,parent:S});
+  prop('plant',{x:-5.45,z:.45,h:1.05,toon:ramp,parent:S});prop('plant',{x:5.35,z:.45,h:.9,ry:1.4,toon:ramp,parent:S});prop('plant',{x:10.15,y:.16,z:.3,h:.8,toon:ramp,parent:S});
+  prop('plant',{x:3.42,y:5.62,z:.22,h:.42,ry:.6,toon:ramp,parent:S});
+  prop('bag',{x:1.95,z:.55,h:.55,ry:-.4,toon:ramp,parent:S});prop('soda-can-crushed',{x:.85,z:2.3,len:.16,ry:1.1,toon:ramp,parent:S});
+  prop('carton-small',{x:-4.55,y:.62,z:.05,h:.22,toon:ramp,parent:S});prop('soda-bottle',{x:-4.3,y:.62,z:.05,h:.3,toon:ramp,parent:S});
   // the cat, cut from black card
   {const s=new THREE.Shape();s.moveTo(-.16,0);s.bezierCurveTo(-.2,.22,-.14,.36,-.08,.4);s.lineTo(-.1,.56);s.lineTo(-.04,.5);s.bezierCurveTo(0,.52,.03,.52,.05,.5);s.lineTo(.1,.57);s.lineTo(.09,.4);
    s.bezierCurveTo(.16,.33,.2,.2,.16,0);s.bezierCurveTo(.26,0,.36,.05,.34,.2);s.bezierCurveTo(.33,.26,.29,.24,.3,.2);s.bezierCurveTo(.31,.1,.24,.06,.16,.06);s.lineTo(-.16,0);
@@ -1181,6 +1209,10 @@ if(WRITE){
 const mainPrint=makePrint(scene,camera);
 (function paperize(){const seen=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(seen.has(m)||m===foilMat||!m.isMeshStandardMaterial)return;seen.add(m);
   m.metalness=0;m.roughness=Math.max(m.roughness,.88);if('clearcoat' in m)m.clearcoat=0;m.envMapIntensity=.35;if(!m.bumpMap){m.bumpMap=ST.bump;m.bumpScale=.5}m.needsUpdate=true})})})();
+
+// the counter gets a few real things on it: a coffee, a can, a candy bar
+prop('cup',{x:-16.8,z:-1.4,h:5.2,ry:.5,bump:ST.bump});prop('soda-can',{x:13.4,z:-9.2,h:6.2,ry:1.2,bump:ST.bump});
+prop('candy-bar',{x:-12.6,z:3.2,len:9,ry:.35,bump:ST.bump});prop('bag',{x:21,z:-7.5,h:8,ry:-.4,bump:ST.bump});
 setupTicket();ticket.visible=false;state='gate';
 if(WRITE)$('#wLine').focus({preventScroll:true});else if(!$('#load'))gate.focus({preventScroll:true});
 addEventListener('lucky:shown',()=>{if(!WRITE&&!gOpen)gate.focus({preventScroll:true})});
