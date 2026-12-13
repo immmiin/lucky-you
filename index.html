@@ -115,7 +115,7 @@ header>*,footer>*{pointer-events:auto}
 #load.done .lw,#load.done .lp{transform:translateY(130%);opacity:0}#load.done .lt{opacity:0}
 /* street */
 body.street header,body.street footer{opacity:0;pointer-events:none}header,footer{transition:opacity .6s}
-#fade{position:fixed;inset:0;z-index:35;background:#07080a;opacity:0;pointer-events:none;transition:opacity .26s ease}#fade.on{opacity:1}
+#fade{position:fixed;inset:0;z-index:35;background:#fff1d6;opacity:0;pointer-events:none;transition:opacity .45s ease}#fade.on{opacity:1}
 .gate{background:transparent}
 #inC,#gateC{position:absolute;inset:0;width:100%;height:100%;display:block}
 #door{position:absolute;overflow:hidden}#shutC{width:100%;height:100%;display:block;will-change:transform}
@@ -963,7 +963,7 @@ const ST=(()=>{
   [-2.88,2.88].forEach(X=>add(card(3.8,.62,.2),paper('#7b8794'),X,.31,.05));
   // vellum windows: you see the shop as soft shapes until its lights come on
   const vellum=new THREE.MeshToonMaterial({color:'#4a5072',map:grain,gradientMap:ramp,transparent:true,opacity:.42,emissive:'#ffcf8a',emissiveIntensity:0,depthWrite:false,side:THREE.DoubleSide});
-  const VC0=new THREE.Color('#3d4466'),VC1=new THREE.Color('#fff6e6');
+  const VC0=new THREE.Color('#3d4466'),VC1=new THREE.Color('#ffe2b4');
   [-2.88,2.88].forEach(X=>add(new THREE.PlaneGeometry(3.8,2.4),vellum,X,1.82,-.02,{cast:false}));
   // the sign: red card, letters cut from cream card and stood a little proud of it
   add(card(10.2,1.5,.1),paper(P.red),0,4.27,.2);add(card(10.2,.12,.5),paper(P.ink),0,3.46,.2);
@@ -1010,7 +1010,7 @@ const ST=(()=>{
    const cat=add(flat(s,.05),paper('#17161c'),1.4,0,.65,{ry:-.2});[-.04,.06].forEach(X=>add(new THREE.CircleGeometry(.017,12),paper('#f3d36a',{emissive:'#f3d36a',emissiveIntensity:.6}),X,.45,.052,{parent:cat,cast:false}))}
 
   /* ---- inside: a paper shop, dark until the lamps come on ---- */
-  const room=new THREE.Group();S.add(room);
+  const room=new THREE.Group();room.visible=false;
   add(card(9.6,.06,8),paper(P.floor),0,-.02,-4,{parent:room,cast:false});
   add(card(9.6,3.6,.06),paper('#efe3c8'),0,1.8,-8,{parent:room});add(card(.06,3.6,8),paper('#e8d9bb'),-4.78,1.8,-4,{parent:room});add(card(.06,3.6,8),paper('#e8d9bb'),4.78,1.8,-4,{parent:room});
   add(card(9.6,.06,8),paper('#d9c9aa'),0,3.5,-4,{parent:room,cast:false});
@@ -1035,6 +1035,25 @@ const ST=(()=>{
     add(new THREE.ConeGeometry(.34,.32,28,1,true),paper(P.mustard,{side:THREE.DoubleSide}),X,2.78,Z,{parent:room});
     const b=add(new THREE.SphereGeometry(.09,14,10),new THREE.MeshStandardMaterial({color:'#fff3d6',emissive:'#ffcf8a',emissiveIntensity:0}),X,2.66,Z,{parent:room,cast:false});
     const l=new THREE.PointLight('#ffd7a0',0,9,1.4);l.position.set(X,2.55,Z);S.add(l);lamps.push({l,b})});
+  // what you see of the shop: light. A warm glow fills the doorway once the tubes come on
+  const [gc2,gx2]=mk(64,256);{const g=gx2.createLinearGradient(0,0,0,256);g.addColorStop(0,'#fff8e6');g.addColorStop(.55,'#ffe2b0');g.addColorStop(1,'#f2b66e');gx2.fillStyle=g;gx2.fillRect(0,0,64,256)}
+  const glowT=new THREE.CanvasTexture(gc2);glowT.colorSpace=THREE.SRGBColorSpace;
+  const doorGlow=new THREE.MeshBasicMaterial({map:glowT,color:new THREE.Color(.06,.06,.09),toneMapped:false});add(new THREE.PlaneGeometry(1.56,2.8),doorGlow,0,1.4,-.25,{cast:false});
+  [-2.88,2.88].forEach(X=>add(new THREE.PlaneGeometry(3.8,2.4),doorGlow,X,1.82,-.3,{cast:false}));
+  // shadow-puppet shop behind the paper windows: shelves of jars on the left, the night clerk on the right
+  {const sm=new THREE.MeshBasicMaterial({color:'#4a3026',toneMapped:false}),Z=-.18,put=(sh,x,y)=>add(new THREE.ShapeGeometry(sh,16),sm,x,y,Z,{cast:false});
+   const box2=(w,h)=>{const q=new THREE.Shape();q.moveTo(-w/2,0);q.lineTo(w/2,0);q.lineTo(w/2,h);q.lineTo(-w/2,h);q.lineTo(-w/2,0);return q};
+   const jar=(r,h)=>{const q=new THREE.Shape();q.moveTo(-r,0);q.lineTo(r,0);q.lineTo(r,h*.8);q.quadraticCurveTo(r,h,r*.55,h);q.lineTo(r*.55,h*1.12);q.lineTo(-r*.55,h*1.12);q.lineTo(-r*.55,h);q.quadraticCurveTo(-r,h,-r,h*.8);q.lineTo(-r,0);return q};
+   [[.95,'s'],[1.55,'s']].forEach(([y])=>{put(box2(3.3,.05),-2.88,y);for(let X=-4.4;X<-1.4;X+=rnd(.16,.26)){Math.random()<.5?put(jar(rnd(.05,.08),rnd(.14,.24)),X,y+.05):put(box2(rnd(.1,.16),rnd(.16,.3)),X,y+.05)}});
+   {const p=new THREE.Shape();p.moveTo(0,0);p.bezierCurveTo(.3,-.05,.35,-.35,0,-.5);p.bezierCurveTo(-.35,-.35,-.3,-.05,0,0);put(p,-3.9,2.9);for(let k=0;k<6;k++){const l=new THREE.Shape();l.absellipse(0,0,.05,.16,0,Math.PI*2);const m=put(l,-3.9+rnd(-.25,.25),2.4+rnd(-.2,.05));m.rotation.z=rnd(-1,1)}}
+   put(box2(2.4,.9),2.75,.62);
+   {const c=new THREE.Shape();c.moveTo(-.42,0);c.bezierCurveTo(-.44,.42,-.3,.62,0,.64);c.bezierCurveTo(.3,.62,.44,.42,.42,0);c.lineTo(-.42,0);put(c,3.05,1.5);const hd=new THREE.Shape();hd.absarc(0,0,.19,0,Math.PI*2);put(hd,3.05,2.32);
+    const cap=new THREE.Shape();cap.moveTo(-.2,0);cap.quadraticCurveTo(0,.2,.2,0);cap.lineTo(.34,-.02);cap.lineTo(-.2,0);put(cap,3.07,2.42)}
+   {const cup=new THREE.Shape();cup.moveTo(-.07,0);cup.lineTo(.07,0);cup.lineTo(.09,.2);cup.lineTo(-.09,.2);cup.lineTo(-.07,0);put(cup,2.2,1.52)}
+   for(let i=0;i<5;i++)put(box2(.12,.18),1.65+i*.14,1.52)}
+  const pool=new THREE.MeshBasicMaterial({map:glowT,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  {const sh=new THREE.Shape();sh.moveTo(-.78,0);sh.lineTo(.78,0);sh.lineTo(1.5,2.4);sh.lineTo(-1.5,2.4);sh.lineTo(-.78,0);add(new THREE.ShapeGeometry(sh),pool,0,.012,.12,{rx:Math.PI/2,cast:false})}
+  const doorL=new THREE.PointLight('#ffc98a',0,7,1.6);doorL.position.set(0,1.6,.9);S.add(doorL);
   const roomMats=new Map();room.traverse(o=>{if(o.material&&!roomMats.has(o.material)&&!(o.material.emissiveIntensity>0))roomMats.set(o.material,o.material.color.clone())});
 
   /* ---- light: a soft key from the moon side, warm from the lamp, a cool fill ---- */
@@ -1060,12 +1079,12 @@ const ST=(()=>{
   function render(now,dt){lift+=(liftTo-lift)*(gOpen?.09:.35);shutter.position.y=lift;
     pointerS.x+=(pointer.x-pointerS.x)*.04;pointerS.y+=(pointer.y-pointerS.y)*.04;
     if(walking){const k=clamp((now-walkT0)/2500,0,1),e=ease3(k);
-      eye.copy(qb(eyeD,new THREE.Vector3(0,1.6,1.3),new THREE.Vector3(0,2.55,-1.45),e));at.copy(qb(atD,new THREE.Vector3(0,1.45,-3),new THREE.Vector3(0,1.05,-2.8),e));eye.y+=Math.sin(k*Math.PI*4)*.02*(1-k);
-      cam.fov=THREE.MathUtils.lerp(innerWidth<innerHeight*.95?48:36,46,e);cam.updateProjectionMatrix();if(k>=.8&&onDone){const f=onDone;onDone=null;f()}}
+      eye.copy(qb(eyeD,new THREE.Vector3(0,1.55,2.2),new THREE.Vector3(0,1.4,.15),e));at.copy(qb(atD,new THREE.Vector3(0,1.4,0),new THREE.Vector3(0,1.35,-1),e));eye.y+=Math.sin(k*Math.PI*4)*.02*(1-k);
+      cam.fov=THREE.MathUtils.lerp(innerWidth<innerHeight*.95?48:36,46,e);cam.updateProjectionMatrix();if(k>=.72&&onDone){const f=onDone;onDone=null;f()}}
     else{eye.copy(eyeD);eye.x+=pointerS.x*.5;eye.y+=pointerS.y*.2;at.copy(atD)}
     cam.position.copy(eye);cam.lookAt(at);
     const L=lit,f=.07+.93*L;roomMats.forEach((c,m)=>m.color.copy(c).multiplyScalar(f));lamps.forEach(o=>{o.l.intensity=4.2*L;o.b.material.emissiveIntensity=2*L});
-    vellum.emissiveIntensity=.55*L;vellum.opacity=.82-.52*L;vellum.color.lerpColors(VC0,VC1,L);lotto.material.emissiveIntensity=.7*lightsOn;open.material.emissiveIntensity=.9*lightsOn;
+    vellum.emissiveIntensity=.12*L;vellum.opacity=.9-.38*L;vellum.color.lerpColors(VC0,VC1,L);doorGlow.color.setScalar(.06+.94*L);pool.opacity=.38*L;doorL.intensity=9*L;lotto.material.emissiveIntensity=.7*lightsOn;open.material.emissiveIntensity=.9*lightsOn;
     stepParts(dt);R.toneMappingExposure=1;print(now/1000)}
   gate.addEventListener('pointermove',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight*2-1)});
   const toScreen=v=>{const p=v.clone().project(cam);return [(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]};
@@ -1084,7 +1103,7 @@ function openGate(){if(gOpen)return;gOpen=true;audioInit();ST.setLift(2.78);
 // step through the door; at the counter the view settles into the ticket
 function walkIn(){[1568,2093].forEach((q,i)=>tone(q,i*.11,.9,'triangle',.05));[.1,.55,1,1.45].forEach(t=>tone(85,t,.09,'sine',.07));
   const go=()=>{const f=$('#fade');f.classList.add('on');setTimeout(()=>{ST.active=false;document.body.classList.remove('street');gate.classList.add('gone');lit=litTo=1;zoom=zoomTo=2.2;tilt=tiltTo=.2;zoomTo=1;tiltTo=.37;
-    requestAnimationFrame(()=>{f.classList.remove('on');dropIn()})},260)};
+    requestAnimationFrame(()=>{f.classList.remove('on');dropIn()})},470)};
   if(reduce)go();else ST.walk(go)}
 gate.addEventListener('pointerdown',e=>{if(gOpen)return;audioInit();gDrag={y0:e.clientY,g0:gY};try{gate.setPointerCapture(e.pointerId)}catch(_){}});
 gate.addEventListener('pointermove',e=>{if(!gDrag)return;const prev=gY;gY=Math.min(0,e.clientY-gDrag.y0+gDrag.g0);rattle(prev,gY)});
