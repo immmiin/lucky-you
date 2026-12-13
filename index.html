@@ -876,12 +876,13 @@ function placeToss(){const el=$('#toss');if((canToss()||balls.length)&&!ball&&st
 
 
 /* ---------- props: real models (Kenney and friends, CC0) dropped into the scenes ---------- */
+const MODELS=/vercel\.app$|localhost/.test(location.hostname)?'models/':'https://cdn.jsdelivr.net/gh/immmiin/lucky-you@c01da43/models/';
 const GLTF=new GLTFLoader(),_pb=new THREE.Box3(),_ps=new THREE.Vector3(),_pc=new THREE.Vector3();
 // many copies of one model, each normalised to size h, dropped at points
-function props(name,h,pts,o){GLTF.load('models/'+name+'.glb',g=>{const base=g.scene;base.updateMatrixWorld(true);_pb.setFromObject(base);_pb.getSize(_ps);const k=h/Math.max(_ps.x,_ps.y,_ps.z);
+function props(name,h,pts,o){GLTF.load(MODELS+name+'.glb',g=>{const base=g.scene;base.updateMatrixWorld(true);_pb.setFromObject(base);_pb.getSize(_ps);const k=h/Math.max(_ps.x,_ps.y,_ps.z);
     base.traverse(c=>{if(c.isMesh){const src=c.material;c.material=new THREE.MeshToonMaterial({color:src.color,map:src.map,gradientMap:o.toon});c.castShadow=c.receiveShadow=true}});
     pts.forEach(([x,y,z])=>{const m=base.clone();m.scale.setScalar(k);m.rotation.set(rnd(-.4,.4),rnd(0,6.3),rnd(-.4,.4));m.updateMatrixWorld(true);_pb.setFromObject(m);_pb.getCenter(_pc);m.position.set(x-_pc.x,y-_pb.min.y,z-_pc.z);o.parent.add(m)})},undefined,e=>console.warn('props',name,e&&e.message))}
-function prop(name,o){GLTF.load('models/'+name+'.glb',g=>{const m=g.scene;m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.updateMatrixWorld(true);_pb.setFromObject(m);_pb.getSize(_ps);
+function prop(name,o){GLTF.load(MODELS+name+'.glb',g=>{const m=g.scene;m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.updateMatrixWorld(true);_pb.setFromObject(m);_pb.getSize(_ps);
     const k=o.h?o.h/_ps.y:o.len/Math.max(_ps.x,_ps.z);m.scale.multiplyScalar(k);m.updateMatrixWorld(true);_pb.setFromObject(m);_pb.getCenter(_pc);
     m.position.set(o.x-_pc.x,(o.y||0)-_pb.min.y,o.z-_pc.z);
     m.traverse(c=>{if(!c.isMesh)return;c.castShadow=o.cast!==false;c.receiveShadow=true;const src=c.material;
